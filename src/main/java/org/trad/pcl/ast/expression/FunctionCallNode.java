@@ -14,7 +14,7 @@ import org.trad.pcl.semantic.symbol.Record;
 import java.util.List;
 import java.util.Locale;
 
-public final class FunctionCallNode extends VariableReferenceNode {
+public final class FunctionCallNode extends CallNode {
 
     private List<ExpressionNode> arguments;
 
@@ -46,20 +46,24 @@ public final class FunctionCallNode extends VariableReferenceNode {
         Function correspondingDeclaration = (Function) SemanticAnalysisVisitor.findSymbolInScopes(this.getIdentifier());
 
         // Check if the number of arguments match the number of declared parameters
-        if (this.getArguments().size() != correspondingDeclaration.getIndexedParametersTypes().size()) {
-            throw new IncorrectNumberOfArgumentsException(this.getIdentifier(), correspondingDeclaration.getIndexedParametersTypes().size(), this.getArguments().size());
+        // Check if arguments are null
+        if (this.getArguments() != null) {
+            if (this.getArguments().size() != correspondingDeclaration.getIndexedParametersTypes().size()) {
+                throw new IncorrectNumberOfArgumentsException(this.getIdentifier(), correspondingDeclaration.getIndexedParametersTypes().size(), this.getArguments().size());
+            }
         }
     }
 
     public void checkParametersTypes() throws Exception {
         // Check if the types of the arguments match the types of the declared parameters
         Function correspondingDeclaration = (Function) SemanticAnalysisVisitor.findSymbolInScopes(this.getIdentifier());
-
-        for (int i = 0; i < this.getArguments().size(); i++) {
-            String argumentType = this.getArguments().get(i).getType();
-            String parameterType = correspondingDeclaration.getIndexedParametersTypes().get(i).toLowerCase(Locale.ROOT);
-            if (!argumentType.equals(parameterType)) {
-                throw new ArgumentTypeMismatchException(correspondingDeclaration.getIndexedParametersTypes().get(i), argumentType);
+        if (this.getArguments() != null) {
+            for (int i = 0; i < this.getArguments().size(); i++) {
+                String argumentType = this.getArguments().get(i).getType();
+                String parameterType = correspondingDeclaration.getIndexedParametersTypes().get(i).toLowerCase(Locale.ROOT);
+                if (!argumentType.equals(parameterType)) {
+                    throw new ArgumentTypeMismatchException(correspondingDeclaration.getIndexedParametersTypes().get(i), argumentType);
+                }
             }
         }
     }
